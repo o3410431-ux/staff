@@ -1,6 +1,5 @@
 package com.staffmode;
 
-import org.bukkit.BanList;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -19,7 +18,7 @@ import java.util.stream.Collectors;
 /** Handles every staff command. Everything except /smode only works while the player is in staff mode. */
 final class StaffCommands implements CommandExecutor, TabCompleter {
 
-    private static final Set<String> TAKES_PLAYER = Set.of("swarn", "skick", "sban", "sunban", "slog", "sunmod", "smod", "srevoke", "sinv", "sinredo");
+    private static final Set<String> TAKES_PLAYER = Set.of("swarn", "skick", "sban", "sunban", "slog", "sunmod", "smod", "sinv", "sinredo");
 
     private final StaffModePlugin plugin;
     private final StaffManager staff;
@@ -84,7 +83,6 @@ final class StaffCommands implements CommandExecutor, TabCompleter {
             case "skick" -> kick(sender, args);
             case "sban" -> ban(sender, args);
             case "sunban" -> unban(sender, args);
-            case "srevoke" -> revoke(sender, args);
             case "sinv" -> viewInventory(sender, args);
             case "sinredo" -> inventoryRedo(sender, args);
             default -> false;
@@ -103,7 +101,7 @@ final class StaffCommands implements CommandExecutor, TabCompleter {
             msg(player, "&cStaff mode disabled. &7Staff commands are locked again.");
         } else {
             staff.enterStaffMode(player);
-            msg(player, "&aStaff mode enabled. &7Commands: &f/sv /srtp /slog /swarn /skick /sban /sunban /srevoke /sinv /sinredo"
+            msg(player, "&aStaff mode enabled. &7Commands: &f/sv /srtp /slog /swarn /skick /sban /sunban /sinv /sinredo"
                     + (roster.isOwner(player) ? " /smod /sunmod /slist" : ""));
         }
         return true;
@@ -148,7 +146,9 @@ final class StaffCommands implements CommandExecutor, TabCompleter {
             msg(sender, "&cThe log panel is for players. The raw logs are in plugins/StaffMode/logs/.");
             return true;
         }
-        if (args.length > 0) {
+        if (args.length > 0 && args[0].startsWith("@")) {
+            panel.handleAction(player, args); // a click on a panel button
+        } else if (args.length > 0) {
             if (!validName(sender, args[0])) return true;
             panel.openPlayer(player, args[0]);
         } else {
@@ -249,59 +249,7 @@ final class StaffCommands implements CommandExecutor, TabCompleter {
         return true;
     }
 
-    // ---- revoke, inventory view, inventory restore ------------------------
-
-    /** Undoes a player's latest punishment: an active ban first, otherwise their latest un-revoked warning. */
-    @SuppressWarnings("deprecation")
-    private boolean revoke(CommandSender sender, String[] args) {
-        if (args.length != 1) {
-            msg(sender, "&cUsage: /srevoke <player>");
-            return true;
-        }
-        String target = args[0];
-        if (!validName(sender, target)) return true;
-        String actor = actorName(sender);
-
-        if (Bukkit.getBanList(BanList.Type.NAME).isBanned(target)) {
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "pardon " + target);
-            logs.logPunishment("REVOKE", actor, target, "Ban revoked");
-            notifyStaff(sender, "&f" + actor + " &7revoked the ban on &f" + target + "&7.");
-            msg(sender, "&aRevoked the ban on &f" + target + "&a. &7Run &f/srevoke " + target + " &7again to revoke a warning.");
-            return true;
-        }
-
-        logs.readPunishments()
-                .thenAccept(entries -> Bukkit.getScheduler().runTask(plugin, () -> {
-                    List<LogManager.Entry> warns = new ArrayList<>();
-                    int revoked = 0;
-                    for (LogManager.Entry entry : entries) {
-                        if (!entry.target().equalsIgnoreCase(target)) continue;
-                        if (entry.type().equals("WARN")) {
-                            warns.add(entry);
-                        } else if (entry.type().equals("REVOKE") && entry.detail().startsWith("Warning")) {
-                            revoked++;
-                        }
-                    }
-                    int active = warns.size() - revoked;
-                    if (active <= 0) {
-                        msg(sender, "&f" + target + " &chas no active warnings or bans to revoke.");
-                        return;
-                    }
-                    LogManager.Entry latest = warns.get(active - 1);
-                    logs.logPunishment("REVOKE", actor, target, "Warning revoked: " + latest.detail());
-                    notifyStaff(sender, "&f" + actor + " &7revoked a warning on &f" + target + "&7: &f" + latest.detail());
-                    msg(sender, "&aRevoked the warning on &f" + target + "&a: &f" + latest.detail());
-                    Player online = Bukkit.getPlayerExact(target);
-                    if (online != null) {
-                        online.sendMessage(Util.color("&aA warning against you was revoked by staff."));
-                    }
-                }))
-                .exceptionally(ex -> {
-                    plugin.getLogger().warning("Could not read the punishment log: " + ex);
-                    return null;
-                });
-        return true;
-    }
+    // ---- inventory view, inventory restore ------------------------
 
     private boolean viewInventory(CommandSender sender, String[] args) {
         if (!(sender instanceof Player viewer)) {

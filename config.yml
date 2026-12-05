@@ -31,6 +31,40 @@ rtp:
   # Can /srtp pick other staff who are in staff mode?
   include-staff-in-staff-mode: false
 
+# The /slog panel (a clickable chat panel). Every value here is optional: a missing or wrong one falls back to the default.
+panel:
+  titles:
+    menu: "Staff Logs"
+    player: "Logs: %player%"      # %player% = the player being viewed
+    punishments: "Punishment Log"
+    commands: "Command Log"
+  # Colours of the title bar and the lines around the panel
+  border-color: "&8"
+  title-color: "&b&l"
+  # How many log entries per page (3-12). Chat shows about 20 lines when it is open, so keep this modest
+  per-page: 7
+  # Push old chat out of the way each time the panel changes, so it looks like a screen
+  clear-chat: true
+  # How times look in log entries (Java date pattern)
+  time-format: "dd MMM HH:mm"
+  # Colour of each kind of log entry. Types: WARN KICK BAN BANIP UNBAN UNBANIP REVOKE INVREDO
+  colors:
+    WARN: "&e"
+    KICK: "&6"
+    BAN: "&c"
+    BANIP: "&c"
+    UNBAN: "&a"
+    UNBANIP: "&a"
+    REVOKE: "&b"
+    INVREDO: "&b"
+  # Click [Revoke] on a WARN or BAN entry in the panel to undo it
+  revoke:
+    enabled: true
+    # Ask Confirm / Cancel before revoking
+    confirm: true
+    # true = only the owner can revoke; false = any staff member in staff mode
+    owner-only: false
+
 logs:
   # Each log file is trimmed to this many lines when the server starts
   max-lines: 20000

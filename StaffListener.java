@@ -61,6 +61,9 @@ final class StaffListener implements Listener {
     public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
         String line = event.getMessage();
+        if (isPanelClick(line)) {
+            return; // buttons in the /slog panel run "/slog @..." - that's not worth logging
+        }
         logCommand(player.getName(), line);
         trackVanillaPunishment(player, player.getName(), line);
     }
@@ -149,6 +152,11 @@ final class StaffListener implements Listener {
     }
 
     // ---- helpers ----------------------------------------------------------
+
+    private static boolean isPanelClick(String commandLine) {
+        String[] tokens = commandLine.trim().split("\\s+");
+        return tokens.length >= 2 && rootOf(commandLine).equals("slog") && tokens[1].startsWith("@");
+    }
 
     private static String rootOf(String commandLine) {
         String line = commandLine.startsWith("/") ? commandLine.substring(1) : commandLine;

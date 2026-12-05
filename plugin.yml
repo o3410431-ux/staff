@@ -34,9 +34,6 @@ commands:
     usage: /sunban <player>
     aliases: [spardon]
 
-  srevoke:
-    description: Revoke a player's latest ban, or their latest warning
-    usage: /srevoke <player>
   sinv:
     description: View a player's inventory and armor
     usage: /sinv <player>

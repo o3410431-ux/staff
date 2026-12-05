@@ -8,7 +8,7 @@ import java.util.List;
 public final class StaffModePlugin extends JavaPlugin {
 
     private static final List<String> COMMANDS = List.of(
-            "smode", "svanish", "srtp", "slog", "swarn", "skick", "sban", "sunban", "smod", "sunmod", "slist", "srevoke", "sinv", "sinredo");
+            "smode", "svanish", "srtp", "slog", "swarn", "skick", "sban", "sunban", "smod", "sunmod", "slist", "sinv", "sinredo");
 
     private StaffManager staff;
     private LogManager logs;
@@ -20,7 +20,7 @@ public final class StaffModePlugin extends JavaPlugin {
         logs = new LogManager(this);
         StaffRoster roster = new StaffRoster(this);
         staff = new StaffManager(this, roster);
-        LogPanel panel = new LogPanel(this, staff, logs);
+        LogPanel panel = new LogPanel(this, staff, logs, roster);
 
         DeathStore deaths = new DeathStore(this);
         InvPanel invPanel = new InvPanel(this, staff);
@@ -37,7 +37,6 @@ public final class StaffModePlugin extends JavaPlugin {
         }
 
         getServer().getPluginManager().registerEvents(new StaffListener(this, staff, logs), this);
-        getServer().getPluginManager().registerEvents(panel, this);
         getServer().getPluginManager().registerEvents(deaths, this);
         getServer().getPluginManager().registerEvents(invPanel, this);
 

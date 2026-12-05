@@ -17,7 +17,6 @@ Every staff command starts with `s`, and **none of them work until you run `/smo
 | `/sban <player> [reason]` | Permanent ban (goes into the normal server ban list). Logged. |
 | `/sunban <player>` | Unban. Logged. |
 
-| `/srevoke <player>` | Undo a player's latest punishment: an active ban first, otherwise their latest un-revoked warning. Run it again to revoke the next one. Logged as `REVOKE`. |
 | `/sinv <player>` | Opens a **read-only** view of an online player's inventory, hotbar, armor, offhand and basic info (health, food, level, mode, world). Click the clock to refresh. |
 | `/sinredo <player>` | Gives an online player back the inventory they had when they **last died**. Logged as `INVREDO`. |
 | `/smod <player>` | **Owner only.** Add a mod. Works without staff mode. |
@@ -26,35 +25,37 @@ Every staff command starts with `s`, and **none of them work until you run `/smo
 
 Staff in staff mode are told when another staff member warns/kicks/bans someone.
 
-## Revoking, inventory view and death restore
+## Inventory view and death restore
 
-- **`/srevoke`** reads the punishment log, so it also works for warnings. Kicks can't be revoked (they're instant). The log panel shows a `Revoked` count and subtracts revoked warnings from the warning total.
 - **`/sinv`** shows main inventory (top 3 rows), hotbar (4th row), then helmet / chestplate / leggings / boots, offhand, the player's head with info, and a refresh clock. Every click is cancelled, so staff can look but not take or move items. The target must be online.
 - **`/sinredo`** uses a snapshot saved at each death (`plugins/StaffMode/deaths/<uuid>.yml`, only the last death is kept; a death with an empty inventory never overwrites it; nothing is saved when `keepInventory` is on). Restoring **never replaces** what the player holds now: items go back to their old slot if free, otherwise any free slot, otherwise they drop at the player's feet. The snapshot is deleted after use, so it can't be run twice. The target must be online.
 - Warning about `/sinredo`: the items the player dropped when they died still exist on the ground for 5 minutes. Only use it if the items were really lost (lava, void, despawned), otherwise they can be duplicated.
 
 ## The log panel (`/slog`)
 
-A chest menu with:
+A clickable chat panel (title bar, buttons, pages) instead of a chest menu. Everything is a button: hover for details, click to act.
 
-- **Search a player** - click it, type a username in chat (type `cancel` to go back) and you get that player's full logs: every warning, kick and ban involving them, plus every command they ran, newest first.
-- **All punishments** - warnings, kicks and bans from everyone.
-- **Command log** - every command anyone ran.
-- **Online player heads** - click a head to open that player's logs (vanished staff aren't shown).
-
-In a log view: arrows change page, the hopper (on a player's logs) switches between Everything / Punishments only / Commands only, the book shows counts, and the door goes back to the menu. Hover an entry to see who, when and the reason or full command.
+- **Main menu:** `[Search a player]` (fills in `/slog ` for you to type a name), `[All punishments]`, `[Command log]`, and a clickable list of online players (vanished staff aren't shown).
+- **Log views:** newest first, `Prev` / `Next` buttons, and on a player's logs a `Show:` row to switch between Everything / Punishments / Commands plus their warning, kick, ban, command and revoked counts. Hover an entry for who, when and the full reason or command.
+- `/slog <username>` jumps straight to a player's logs.
+- The panel's buttons run `/slog @...` commands. Those are not written to the command log.
 
 Logs are also plain text in `plugins/StaffMode/logs/` (`punishments.log`, `commands.log`). Commands like `/login` and `/register` are logged as `[hidden]` so passwords never reach the log (edit the list in `config.yml`).
 
 Normal `/kick`, `/ban`, `/pardon` (typed by staff or in the console) are also picked up by the punishment log. Ban commands from *other* plugins only appear in the command log.
 
-## Owner and mods
+## Revoking from the panel
 
-- The **owner** is set in `config.yml` (`owner: "Oll1eonMC"`). They can use every command and are the only one who can `/smod`, `/sunmod` and `/slist`. The console counts as owner too.
-- **Mods** are added with `/smod <player>` and saved in `plugins/StaffMode/staff.yml`. They can use all the normal staff commands but **cannot add or remove anyone**.
-- Workflow: owner runs `/smod Steve` -> Steve (told in chat if online) runs `/smode` -> uses `/sv /srtp /slog /swarn /skick /sban /sunban`. To revoke: owner runs `/sunmod Steve`.
-- `allow-permission-fallback: true` (default) means ops / anyone with `staffmode.use` can also use staff commands. Set it to `false` so only the owner and `/smod`ed mods have access.
-- Names are matched by username (case-insensitive). On an offline-mode ("cracked") server, protect the owner name with a login plugin, otherwise anyone could join as that name.
+There is no revoke command: open `/slog`, find the entry and click `[Revoke]`.
+
+- **Warnings** (`WARN`) can be revoked once. **Bans** (`BAN`) can be revoked while the player is still banned, and only their newest ban. Kicks can't be revoked.
+- Clicking `[Revoke]` shows a Confirm / Cancel step (turn it off with `panel.revoke.confirm: false`). Revoking a ban also unbans the player.
+- A revoked entry stays in the log struck through and marked "(revoked)", and a `REVOKE` entry records who revoked it. Revoked warnings no longer count in the player's Warnings total.
+- Set `panel.revoke.owner-only: true` so only the owner can revoke, or `panel.revoke.enabled: false` to turn it off.
+
+## Customising the panel
+
+Everything under `panel:` in `config.yml` is optional: titles, border and title colours, entries per page, whether chat is cleared when the panel changes, the time format and the colour of every log type. A missing or misspelled value falls back to the default. If you update from an older version, delete `config.yml` once so the new options are generated, then restart.
 
 ## Permissions
 
