@@ -1,0 +1,54 @@
+# StaffMode configuration
+
+# Shown in front of plugin messages
+prefix: "&8[&bStaff&8] &7"
+
+# The owner has every permission and is the only one who can use /smod and /sunmod.
+# Mods are added in-game with /smod and saved in plugins/StaffMode/staff.yml.
+owner: "Oll1eonMC"
+
+# true = anyone with the staffmode.use permission (ops by default) can also use staff commands.
+# Set to false so ONLY the owner and /smod'ed mods have access.
+allow-permission-fallback: true
+
+# Time zone used when showing log times, e.g. "UTC" or "Europe/London"
+log-timezone: "UTC"
+
+staff-mode:
+  # Show a "STAFF MODE" bar above the hotbar while in staff mode
+  actionbar: true
+
+vanish:
+  # true  = spectator mode while vanished (invisible + walk through blocks)
+  # false = invisibility potion + flight only (can NOT go through blocks)
+  noclip: true
+  # Tell normal players you left/joined when you vanish/unvanish
+  fake-join-quit-messages: true
+  fake-quit-message: "&e%player% left the game"
+  fake-join-message: "&e%player% joined the game"
+
+rtp:
+  # Can /srtp pick other staff who are in staff mode?
+  include-staff-in-staff-mode: false
+
+logs:
+  # Each log file is trimmed to this many lines when the server starts
+  max-lines: 20000
+  # Also log commands typed in the server console
+  log-console-commands: true
+  # Kicks whose reason contains any of these are not logged (noise)
+  ignored-kick-reasons:
+    - "Timed out"
+    - "Server closed"
+    - "Disconnected"
+    - "Internal Exception"
+  # Arguments of these commands are replaced with [hidden] in the command log
+  hidden-commands:
+    - login
+    - l
+    - register
+    - reg
+    - changepassword
+    - changepass
+    - unregister
+    - password

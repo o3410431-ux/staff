@@ -1,0 +1,62 @@
+name: StaffMode
+version: ${project.version}
+main: com.staffmode.StaffModePlugin
+api-version: '1.17'
+description: Staff mode, vanish with noclip, random teleport and a staff log panel.
+
+commands:
+  smode:
+    description: Toggle staff mode (required for every other staff command)
+    usage: /smode
+    aliases: [sm]
+  svanish:
+    description: Toggle vanish (invisible + walk through blocks)
+    usage: /svanish
+    aliases: [sv]
+  srtp:
+    description: While vanished, teleport to a random online player
+    usage: /srtp
+    aliases: [srandomtp]
+  slog:
+    description: Open the log panel, or jump to a player's logs
+    usage: /slog [username]
+  swarn:
+    description: Warn a player (logged)
+    usage: /swarn <player> <reason>
+  skick:
+    description: Kick a player (logged)
+    usage: /skick <player> [reason]
+  sban:
+    description: Ban a player (logged)
+    usage: /sban <player> [reason]
+  sunban:
+    description: Unban a player (logged)
+    usage: /sunban <player>
+    aliases: [spardon]
+
+  srevoke:
+    description: Revoke a player's latest ban, or their latest warning
+    usage: /srevoke <player>
+  sinv:
+    description: View a player's inventory and armor
+    usage: /sinv <player>
+  sinredo:
+    description: Give a player back their inventory from their last death
+    usage: /sinredo <player>
+  smod:
+    description: Owner only - add a mod
+    usage: /smod <player>
+  sunmod:
+    description: Owner only - remove a mod
+    usage: /sunmod <player>
+  slist:
+    description: Owner only - list the owner and mods
+    usage: /slist
+
+permissions:
+  staffmode.use:
+    description: Use /smode and the staff commands
+    default: op
+  staffmode.seevanished:
+    description: See players who are vanished
+    default: op
